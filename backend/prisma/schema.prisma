@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model VaultSession {
+  id            String    @id @default(cuid())
+  deviceId      String    @unique
+  mnemonicHash  String
+  isVault       Boolean   @default(false)
+  lastAccess    DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([deviceId])
+  @@map("vault_sessions")
+}
+
+model AccessLog {
+  id            String    @id @default(cuid())
+  deviceId      String
+  action        String    // LOGIN_SUCCESS, LOGIN_FAILED, VAULT_ACCESS
+  isSuccessful  Boolean
+  ipAddress     String?
+  createdAt     DateTime  @default(now())
+
+  @@index([deviceId])
+  @@index([createdAt])
+  @@map("access_logs")
+}
+
+model DeviceLockout {
+  id            String    @id @default(cuid())
+  deviceId      String    @unique
+  failedAttempts Int     @default(0)
+  lockedUntil   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("device_lockouts")
+}
